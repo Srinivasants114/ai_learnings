@@ -1,4 +1,8 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import r2_score
+
 dataset=pd.read_csv('50_Startups.csv')
 dataset=pd.get_dummies(dataset, drop_first=True)
 # print(dataset.columns)
@@ -7,16 +11,13 @@ dependent=dataset[['Profit']]
 # print(independent, dependent)
 
 #split the training set and test set, the test set size is 30 and train set size is 70
-from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(independent, dependent, test_size=0.30, random_state=0)
 
 #creating model with parameters to iterate through to find the best hypertuning parameters
 def random_forest_model(estimators,criterion, max_features):
-    from sklearn.ensemble import RandomForestRegressor
     regressor=RandomForestRegressor(max_features=max_features, n_estimators=estimators, criterion=criterion, random_state=0)
     regressor.fit(X_train, y_train)
     y_pred=regressor.predict(X_test)
-    from sklearn.metrics import r2_score
     r_score=r2_score(y_test, y_pred)
     print("The value of r_score: " + str(r_score) + " for the criterion = " + criterion + " estimators = " +
           str(estimators) + " max_features = " + str(max_features))

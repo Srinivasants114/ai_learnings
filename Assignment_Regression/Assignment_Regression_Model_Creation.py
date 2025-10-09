@@ -1,4 +1,15 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.svm import SVR
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+import warnings
+
+#ignore the warnings
+warnings.filterwarnings("ignore")
+
 dataset=pd.read_csv('insurance_pre.csv')
 dataset=pd.get_dummies(dataset, drop_first=True)
 # print(dataset.columns)
@@ -7,17 +18,15 @@ independent=dataset[['age', 'bmi', 'children','sex_male', 'smoker_yes']]
 dependent=dataset[['charges']]
 
 #split the training set and test set, the test set size is 30 and train set size is 70
-from sklearn.model_selection import train_test_split
+
 X_train, X_test, y_train, y_test = train_test_split(independent, dependent, test_size=0.30, random_state=0)
 
 #random forest model
 #creating random forest model with parameters to iterate through to find the best hyper tuning parameters
 def random_forest_model(estimators,criterion, max_features):
-    from sklearn.ensemble import RandomForestRegressor
     regressor=RandomForestRegressor(max_features=max_features, n_estimators=estimators, criterion=criterion, random_state=0)
     regressor.fit(X_train, y_train)
     y_pred=regressor.predict(X_test)
-    from sklearn.metrics import r2_score
     r_score=r2_score(y_test, y_pred)
     # print("The value of r_score: " + str(r_score) + " for the criterion = " + criterion + " estimators = " +
     #       str(estimators) + " max_features = " + str(max_features))
@@ -53,11 +62,9 @@ rf_max_rscore, rf_max_criterion, rf_max_estimators, rf_max_feature= random_fores
 #creating decision tree model with parameters to iterate through to find the best hyper tuning parameters
 def decision_tree_model(criterion, max_features, splitter):
     try:
-        from sklearn.tree import DecisionTreeRegressor
         regressor = DecisionTreeRegressor(criterion=criterion, splitter=splitter, max_features=max_features)
         regressor = regressor.fit(X_train, y_train)
         y_pred = regressor.predict(X_test)
-        from sklearn.metrics import r2_score
         r_score = r2_score(y_test, y_pred)
         # print("The value of r_score: " + str(r_score) + " for the criterion = " + criterion + " splitter = " +
         #       splitter + " max_features = " + str(max_features))
@@ -87,11 +94,9 @@ dt_max_rscore, dt_max_criterion, dt_max_splitter, dt_max_feature=decision_tree_m
 #print(dt_max_rscore, dt_max_criterion, dt_max_splitter, dt_max_feature)
 
 def svm_model(kernel, C):
-    from sklearn.svm import SVR
     regressor = SVR(kernel=kernel, C=C)  # other kernel options -> ‘poly’, ‘rbf’, ‘sigmoid’, ‘precomputed’
     regressor.fit(X_train, y_train)
     y_pred = regressor.predict(X_test)
-    from sklearn.metrics import r2_score
     r_score = r2_score(y_test, y_pred)
     #print("The value of r_score is: " + str(r_score) + "for the kernel: " + kernel + " and C: " + str(C))
     return r_score
@@ -113,11 +118,9 @@ svm_max_rscore, svm_max_kernel, svm_max_C=svm_model_hyperparameters()
 #print(svm_max_rscore, svm_max_kernel, svm_max_C)
 
 def mutiple_linear_model():
-    from sklearn.linear_model import LinearRegression
     regressor = LinearRegression()
     regressor.fit(X_train, y_train)
     y_pred = regressor.predict(X_test)
-    from sklearn.metrics import r2_score
     r_score = r2_score(y_test, y_pred)
     return r_score
 ml_max_rscore=mutiple_linear_model()

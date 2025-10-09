@@ -1,22 +1,24 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.metrics import r2_score
+
 dataset=pd.read_csv("50_Startups.csv")
 dataset=pd.get_dummies(dataset, drop_first=True)
 independent=dataset[['R&D Spend', 'Administration', 'Marketing Spend','State_Florida', 'State_New York']]
 dependent=dataset[['Profit']]
 
 #split the training set and test set, the test set size is 30 and train set size is 70
-from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(independent, dependent, test_size=0.30, random_state=0)
 #creating model with parameters to iterate through to find the best hypertuning parameters
 def decision_tree_model(criterion, max_features, splitter):
     try:
-        from sklearn.tree import DecisionTreeRegressor
         regressor = DecisionTreeRegressor(criterion=criterion, splitter=splitter, max_features=max_features)
         regressor = regressor.fit(X_train, y_train)
         y_pred = regressor.predict(X_test)
-        from sklearn.metrics import r2_score
         r_score = r2_score(y_test, y_pred)
-        print("The value of r_score: " + str(r_score) + " for the criterion = " + criterion + " splitter = " + splitter + " max_features = " + str(max_features))
+        print("The value of r_score: " + str(r_score) + " for the criterion = " + criterion + " splitter = " +
+              splitter + " max_features = " + str(max_features))
         return r_score
     except Exception as e:
         print(e)
@@ -38,7 +40,8 @@ for criterion in criterion_list:
                 max_feature=max_features
 #printing the best hypertuning parameter with max rscore
 print("****************************************************************************************************")
-print("The value of max_rscore: " + str(max_rscore) + " for the criterion = " + max_criterion + " splitter = " + max_splitter + " max_features = " + str(max_feature))
+print("The value of max_rscore: " + str(max_rscore) + " for the criterion = " + max_criterion + " splitter = "
+      + max_splitter + " max_features = " + str(max_feature))
 print("****************************************************************************************************")
 
 

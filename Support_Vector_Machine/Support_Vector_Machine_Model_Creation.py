@@ -1,4 +1,8 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVR
+from sklearn.metrics import r2_score
+
 dataset=pd.read_csv("50_Startups.csv")
 dataset=pd.get_dummies(dataset, drop_first=True)
 print(dataset.columns)
@@ -6,7 +10,6 @@ independent=dataset[['R&D Spend', 'Administration', 'Marketing Spend','State_Flo
 dependent=dataset[['Profit']]
 
 #split the training set and test set, the test set size is 30 and train set size is 70
-from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(independent, dependent, test_size=0.30, random_state=0)
 
 # from sklearn.preprocessing import StandardScaler
@@ -33,11 +36,9 @@ X_train, X_test, y_train, y_test = train_test_split(independent, dependent, test
 
 
 def svm_model(kernel, C):
-    from sklearn.svm import SVR
     regressor = SVR(kernel=kernel, C=C)  # other kernel options -> ‘poly’, ‘rbf’, ‘sigmoid’, ‘precomputed’
     regressor.fit(X_train, y_train)
     y_pred = regressor.predict(X_test)
-    from sklearn.metrics import r2_score
     r_score = r2_score(y_test, y_pred)
     print("The value of r_score is: " + str(r_score) + "for the kernel: " + kernel + " and C: " + str(C))
     return r_score
