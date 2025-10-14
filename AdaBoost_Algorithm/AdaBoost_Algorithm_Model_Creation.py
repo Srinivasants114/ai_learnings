@@ -1,0 +1,63 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import AdaBoostRegressor
+from sklearn.metrics import r2_score
+import warnings
+import datetime
+
+
+
+#ignore the warnings
+warnings.filterwarnings("ignore")
+
+ct = datetime.datetime.now()
+print("current time:", ct)
+
+dataset=pd.read_csv('insurance_pre.csv')
+dataset=pd.get_dummies(dataset, drop_first=True)
+
+independent=dataset[['age', 'bmi', 'children','sex_male', 'smoker_yes']]
+dependent=dataset[['charges']]
+
+#split the training set and test set, the test set size is 30 and train set size is 70
+X_train, X_test, y_train, y_test = train_test_split(independent, dependent, test_size=0.30, random_state=0)
+
+def adaboost_model(estimators, learning_rate, loss, random_state):
+    try:
+        base_estimator = DecisionTreeRegressor(max_depth=4)
+        regressor = AdaBoostRegressor(estimator=base_estimator, n_estimators=estimators, learning_rate=learning_rate,
+                                      loss=loss, random_state=random_state)
+        regressor.fit(X_train, y_train)
+        regressor.fit(X_train, y_train)
+        regressor.fit(X_train, y_train)
+        y_pred=regressor.predict(X_test)
+        r_score=r2_score(y_test, y_pred)
+        return r_score
+    except:
+        return 0
+
+def adaboost_model_hyperparameters():
+    max_rscore = -1000000
+    estimators_list = [10, 20, 50, 80, 100]
+    learning_rate_list = [0.1, 0.3, 0.5, 0.7, 0.9]
+    loss_list = ['linear', 'square', 'exponential']
+    random_state_list = [0, 10, 20, 30, 40, 50, 80, 90, 100]
+    for estimators in estimators_list:
+        for learning_rate in learning_rate_list:
+            for loss in loss_list:
+                for random_state in random_state_list:
+                    r_score = adaboost_model(estimators, learning_rate, loss, random_state)
+                    if r_score > max_rscore:
+                        max_rscore = r_score
+                        max_estimators = estimators
+                        max_learning_rate = learning_rate
+                        max_loss = loss
+                        max_random_state = random_state
+
+    return max_rscore, max_estimators, max_learning_rate, max_loss, max_random_state
+
+print(adaboost_model_hyperparameters())
+
+ct = datetime.datetime.now()
+print("current time:", ct)
